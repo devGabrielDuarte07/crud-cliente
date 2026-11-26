@@ -20,9 +20,18 @@ public class Clientes {
 
             Scanner input = new Scanner(System.in);
 
-            System.out.println("Digite a opção que deseja realizar: ");
-            opcCliente = input.nextInt();
+            while (true) {
+                System.out.print("Escolha uma opção: ");
 
+                if (input.hasNextInt()) {
+                    opcCliente = input.nextInt();
+                    input.nextLine();
+                    break;
+                } else {
+                    System.out.println("Entrada inválida! Digite um número");
+                    input.nextLine();
+                }
+            }
             switch (opcCliente){
                 case 1:
                     matrizClientes = incluirCliente(matrizClientes);
@@ -43,6 +52,7 @@ public class Clientes {
                     ordenarPorNome(matrizClientes);
                     break;
                 case 0:
+                    Main.menuPrincipal(matrizClientes);
                     break;
             }
         }while (opcCliente != 0);

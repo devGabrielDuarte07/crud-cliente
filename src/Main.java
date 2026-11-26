@@ -17,11 +17,22 @@ public class Main {
         System.out.println("3 - Relatórios");
         System.out.println("0 - Sair");
         int opcMenu = 0;
+
         Scanner input = new Scanner(System.in);
         do {
-            System.out.println("Escolha a opção que deseja realizar: ");
-            opcMenu = input.nextInt();
 
+            while (true) {
+                System.out.print("Escolha uma opção: ");
+
+                if (input.hasNextInt()) {
+                    opcMenu = input.nextInt();
+                    input.nextLine();
+                    break;
+                } else {
+                    System.out.println("Entrada inválida! Digite um número");
+                    input.nextLine();
+                }
+            }
             switch (opcMenu) {
                 case 1:
                     matrizClientes = Clientes.carregarClientesCSV();

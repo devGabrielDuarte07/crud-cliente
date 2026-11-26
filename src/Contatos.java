@@ -14,9 +14,21 @@ public class Contatos {
 
         int opcContato = 0;
         Scanner input = new Scanner(System.in);
+
+
         do {
-            System.out.println("Digite a opção que deseja realizar: ");
-            opcContato = input.nextInt();
+            while (true) {
+                System.out.print("Escolha uma opção: ");
+
+                if (input.hasNextInt()) {
+                    opcContato = input.nextInt();
+                    input.nextLine();
+                    break;
+                } else {
+                    System.out.println("Entrada inválida! Digite um número");
+                    input.nextLine();
+                }
+            }
 
             switch (opcContato){
                 case 1:
