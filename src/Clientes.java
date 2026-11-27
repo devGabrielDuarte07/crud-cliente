@@ -34,7 +34,7 @@ public class Clientes {
             }
             switch (opcCliente){
                 case 1:
-                    matrizClientes = incluirCliente(matrizClientes);
+                    matrizClientes = incluirCliente(matrizClientes, input);
                     break;
                 case 2:
                     listarClientesAtivos(matrizClientes);
@@ -60,11 +60,42 @@ public class Clientes {
         return matrizClientes;
     }
 
-    private static String[][] incluirCliente(String[][] matrizClientes) {
+    private static String[][] incluirCliente(String[][] matrizClientes, Scanner input) {
 
-        String[][] novaMatriz = new String[1][1];
 
-        return novaMatriz;
+       int novoCodigo = Utils.maiorCodigo(matrizClientes);
+
+        matrizClientes = aumentarMatrizClientes(matrizClientes);
+        int novaLinha = matrizClientes.length - 1;
+
+        matrizClientes[novaLinha][0] = String.valueOf(novoCodigo);
+
+        String nome = validarNome(input);
+
+        matrizClientes[novaLinha][1] = nome;
+
+        System.out.println("Digite o CPF/CNPJ:");
+        matrizClientes[novaLinha][2] = input.nextLine();
+
+        System.out.println("Digite a data de nascimento:");
+        matrizClientes[novaLinha][3] = input.nextLine();
+
+        System.out.println("Digite o sexo:");
+        matrizClientes[novaLinha][4] = input.nextLine();
+
+        System.out.println("Digite a cidade:");
+        matrizClientes[novaLinha][5] = input.nextLine();
+
+        System.out.println("Digite o estado:");
+        matrizClientes[novaLinha][6] = input.nextLine();
+
+        matrizClientes[novaLinha][7] = "ATIVO";
+
+        System.out.println("Cliente cadastrado com sucesso!");
+
+
+
+        return matrizClientes;
     }
 
     private static void listarClientesAtivos(String[][] matrizClientes) {
@@ -284,4 +315,48 @@ public class Clientes {
 
         System.out.println(campo + " alterado com sucesso");
     }
+
+    private static String validarNome(Scanner input){
+
+        System.out.println("Digite o nome do cliente:");
+        String nome;
+        do {
+            nome = input.nextLine();
+            if(nome.length() < 3) {
+                System.out.println("O nome tem que ter pelo menos 3 caracteres");
+            }
+        } while (nome.length() < 3);
+
+        return nome;
+    }
+
+    private static String validarCpfCnpj(String[][] matrizClientes, Scanner input){
+
+        System.out.println("Digite o CPF/CNPJ: ");
+        String cpf;
+        boolean validacaoCompleta = false;
+        do {
+            cpf = input.nextLine();
+
+            if(!cpf.matches("[0-9]+")){
+                System.out.println("Digite apenas números");
+
+            }
+
+            if(cpf.length() == 11){
+                // cpf
+
+                validacaoCompleta = true;
+            } else if (cpf.length() == 14) {
+
+                validacaoCompleta = true;
+            } else {
+                // erro
+            }
+
+        } while (!validacaoCompleta);
+
+        return cpf;
+    }
+
 }

@@ -14,4 +14,19 @@ public class Utils {
         }
         System.out.println();
     }
+
+    public static int maiorCodigo(String[][] matriz){
+
+        int maiorCodigo = 0;
+
+        for (int i = 0; i < matriz.length; i++) {
+            int codigo = Integer.parseInt(matriz[i][0]);
+
+            if(codigo > maiorCodigo){
+                maiorCodigo = codigo;
+            }
+        }
+
+        return maiorCodigo + 1;
+    }
 }
