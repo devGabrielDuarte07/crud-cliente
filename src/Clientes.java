@@ -50,9 +50,9 @@ public class Clientes {
                     break;
                 case 6:
                     ordenarPorNome(matrizClientes);
+                    listarClientesAtivos(matrizClientes);
                     break;
                 case 0:
-                    Main.menuPrincipal(matrizClientes);
                     break;
             }
         }while (opcCliente != 0);
@@ -71,30 +71,22 @@ public class Clientes {
         matrizClientes[novaLinha][0] = String.valueOf(novoCodigo);
 
         String nome = validarNome(input);
+        String cpf = validarCpfCnpj(matrizClientes, input);
+        String dataNasc = validarDataNasc(input);
+        String sexo = validarSexo(input);
+        String cidade = validarCidade(input);
+        String estado = validarEstado(input);
+        String status = validarStatus(input);
 
         matrizClientes[novaLinha][1] = nome;
-
-        System.out.println("Digite o CPF/CNPJ:");
-        matrizClientes[novaLinha][2] = input.nextLine();
-
-        System.out.println("Digite a data de nascimento:");
-        matrizClientes[novaLinha][3] = input.nextLine();
-
-        System.out.println("Digite o sexo:");
-        matrizClientes[novaLinha][4] = input.nextLine();
-
-        System.out.println("Digite a cidade:");
-        matrizClientes[novaLinha][5] = input.nextLine();
-
-        System.out.println("Digite o estado:");
-        matrizClientes[novaLinha][6] = input.nextLine();
-
-        matrizClientes[novaLinha][7] = "ATIVO";
+        matrizClientes[novaLinha][2] = cpf;
+        matrizClientes[novaLinha][3] = dataNasc;
+        matrizClientes[novaLinha][4] = sexo;
+        matrizClientes[novaLinha][5] = cidade;
+        matrizClientes[novaLinha][6] = estado;
+        matrizClientes[novaLinha][7] = status;
 
         System.out.println("Cliente cadastrado com sucesso!");
-
-
-
         return matrizClientes;
     }
 
@@ -168,6 +160,7 @@ public class Clientes {
                 System.out.println("4 - Sexo");
                 System.out.println("5 - Cidade");
                 System.out.println("6 - Estado");
+                System.out.println("7 - Status");
 
                 System.out.print("Escolha uma opção: ");
                 int opcao = input.nextInt();
@@ -190,6 +183,9 @@ public class Clientes {
                         break;
                     case 6:
                         alterarCampoCliente(matrizClientes, posicao, 6, "estado", input);
+                        break;
+                    case 7:
+                        alterarCampoCliente(matrizClientes, posicao, 7, "status", input);
                         break;
                     default:
                         System.out.println("Opção inválida");
@@ -236,6 +232,20 @@ public class Clientes {
     }
 
     private static void ordenarPorNome(String[][] matrizClientes) {
+
+        for (int i = 0; i < matrizClientes.length - 1; i++) {
+
+            for (int j = i + 1; j < matrizClientes.length; j++) {
+
+                if(matrizClientes[i][1].compareToIgnoreCase(matrizClientes[j][1]) > 0){
+
+                    String[] auxiliar = matrizClientes[i];
+                    matrizClientes[i] = matrizClientes[j];
+                    matrizClientes[j] = auxiliar;
+                }
+            }
+
+        }
     }
 
     public static String[][] carregarClientesCSV() {
@@ -308,9 +318,35 @@ public class Clientes {
     }
 
     private static void alterarCampoCliente(String[][] matrizCliente, int posicao, int coluna, String campo, Scanner input){
-        System.out.println("Digite o novo " + campo + ":");
+        String novoValor;
 
-        String novoValor = input.nextLine();
+        switch (coluna){
+            case 1:
+                novoValor = validarNome(input);
+                break;
+            case 2:
+                novoValor = validarCpfCnpj(matrizCliente, input, posicao);
+                break;
+            case 3:
+                novoValor = validarDataNasc(input);
+                break;
+            case 4:
+                novoValor = validarSexo(input);
+                break;
+            case 5:
+                novoValor = validarCidade(input);
+                break;
+            case 6:
+                novoValor = validarEstado(input);
+                break;
+            case 7:
+                novoValor = validarStatus(input);
+                break;
+            default:
+                novoValor = input.nextLine();
+                break;
+        }
+
         matrizCliente[posicao][coluna] = novoValor;
 
         System.out.println(campo + " alterado com sucesso");
@@ -320,38 +356,71 @@ public class Clientes {
 
         System.out.println("Digite o nome do cliente:");
         String nome;
+        boolean validacaoCompleta = false;
+
         do {
             nome = input.nextLine();
-            if(nome.length() < 3) {
-                System.out.println("O nome tem que ter pelo menos 3 caracteres");
+            boolean possuiNumero = false;
+
+            for (int i = 0; i < nome.length(); i++) {
+                if (nome.charAt(i) >= '0' && nome.charAt(i) <= '9') {
+                    possuiNumero = true;
+                    break;
+                }
             }
-        } while (nome.length() < 3);
+
+            if (possuiNumero) {
+                System.out.println("O nome não pode conter números. Digite novamente:");
+            } else if (nome.length() < 3) {
+                System.out.println("O nome tem que ter pelo menos 3 caracteres. Digite novamente:");
+            } else {
+                validacaoCompleta = true;
+            }
+        } while (!validacaoCompleta);
 
         return nome;
     }
 
+    // Adicionar cliente
     private static String validarCpfCnpj(String[][] matrizClientes, Scanner input){
 
         System.out.println("Digite o CPF/CNPJ: ");
         String cpf;
         boolean validacaoCompleta = false;
+
         do {
             cpf = input.nextLine();
 
-            if(!cpf.matches("[0-9]+")){
+            if(!Utils.validarNumerico(cpf)){
                 System.out.println("Digite apenas números");
 
-            }
-
-            if(cpf.length() == 11){
-                // cpf
-
-                validacaoCompleta = true;
-            } else if (cpf.length() == 14) {
-
-                validacaoCompleta = true;
             } else {
-                // erro
+
+                if (cpf.length() == 11 || cpf.length() == 14) {
+                    // cpf
+
+                    boolean cpfDuplicado = false;
+
+                    for (int i = 0; i < matrizClientes.length; i++) {
+
+                        if(matrizClientes[i][2] != null) {
+
+                            if (matrizClientes[i][2].equalsIgnoreCase(cpf)) {
+                                System.out.println("CPF/CNPJ já cadastrado.");
+                                cpfDuplicado = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if(!cpfDuplicado){
+                        validacaoCompleta = true;
+                    }
+
+                } else {
+                    System.out.println("Deve conter 11 ou 14 dígitos.");
+                    validacaoCompleta = false;
+                }
             }
 
         } while (!validacaoCompleta);
@@ -359,4 +428,168 @@ public class Clientes {
         return cpf;
     }
 
+    // alterar cliente
+    private static String validarCpfCnpj(String[][] matrizClientes, Scanner input, int posicao){
+
+        System.out.println("Digite o CPF/CNPJ: ");
+        String cpf;
+        boolean validacaoCompleta = false;
+
+        do {
+            cpf = input.nextLine();
+
+            if(!Utils.validarNumerico(cpf)){
+                System.out.println("Digite apenas números");
+
+            } else {
+
+                if (cpf.length() == 11 || cpf.length() == 14) {
+                    // cpf
+
+                    boolean cpfDuplicado = false;
+
+                    for (int i = 0; i < matrizClientes.length; i++) {
+
+                        if(matrizClientes[i][2] != null && i != posicao) {
+
+                            if (matrizClientes[i][2].equalsIgnoreCase(cpf)) {
+                                System.out.println("CPF/CNPJ já cadastrado.");
+                                cpfDuplicado = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if(!cpfDuplicado){
+                        validacaoCompleta = true;
+                    }
+
+                } else {
+                    System.out.println("Deve conter 11 ou 14 dígitos.");
+                    validacaoCompleta = false;
+                }
+            }
+
+        } while (!validacaoCompleta);
+
+        return cpf;
+    }
+
+    private static String validarDataNasc(Scanner input){
+
+
+        String data;
+        boolean validacaoCompleta = false;
+
+        do {
+            System.out.println("Digite a data de nascimento (DD/MM/AAAA): ");
+            data = input.nextLine();
+
+            if(data.length() == 10 && data.charAt(2) == '/' && data.charAt(5) == '/'){
+
+                validacaoCompleta = true;
+
+                for (int i = 0; i < data.length(); i++) {
+                    if(i != 2 && i != 5){
+                        if(data.charAt(i) < '0' || data.charAt(i) > '9'){
+                            validacaoCompleta = false;
+                            break;
+                        }
+                    }
+                }
+
+                if(!validacaoCompleta){
+                    System.out.println("Digite uma data válida no formato DD/MM/AAAA");
+                }
+            }  else {
+                System.out.println("Formato inválido. Use DD/MM/AAAA.");
+            }
+
+        } while (!validacaoCompleta);
+
+        return data;
+    }
+
+    private static String validarSexo(Scanner input){
+        String sexo;
+        boolean validacaoCompleta = false;
+
+        do {
+            System.out.println("Digite o sexo (M/F): ");
+            sexo = input.nextLine();
+
+            if(sexo.equalsIgnoreCase("F") || sexo.equalsIgnoreCase("M")){
+                validacaoCompleta = true;
+            } else {
+                System.out.println("Digite apenas M ou F.");
+            }
+
+        } while (!validacaoCompleta);
+
+        return sexo;
+    }
+
+    private static String validarCidade(Scanner input){
+
+        String cidade;
+        boolean validacaoCompleta = false;
+
+        do {
+            System.out.println("Digite a cidade: ");
+            cidade = input.nextLine();
+
+            if(cidade.length() >= 2){
+                validacaoCompleta = true;
+            } else {
+                System.out.println("Deve conter pelo menos 2 caracteres");
+            }
+
+        } while (!validacaoCompleta);
+
+        return cidade;
+    }
+
+    private static String validarEstado(Scanner input){
+
+        String estado;
+        boolean validacaoCompleta = false;
+
+        do {
+            System.out.println("Digite o estado (UF): ");
+            estado = input.nextLine();
+
+            if(estado.length() == 2){
+                validacaoCompleta = true;
+            } else {
+                System.out.println("Deve conter somente 2 caracteres");
+            }
+
+        } while (!validacaoCompleta);
+
+        return estado;
+    }
+
+    private static String validarStatus(Scanner input){
+
+        String status;
+        boolean validacaoCompleta = false;
+
+        do {
+            System.out.println("Digite o status (A/I): ");
+            status = input.nextLine();
+
+            if(status.equalsIgnoreCase("A")){
+                status = "ATIVO";
+                validacaoCompleta = true;
+            } else if(status.equalsIgnoreCase("I")){
+                status = "INATIVO";
+                validacaoCompleta = true;
+            } else {
+                System.out.println("Digite A - ATIVO\nI - INATIVO");
+            }
+
+        } while (!validacaoCompleta);
+
+        return status;
+    }
 }

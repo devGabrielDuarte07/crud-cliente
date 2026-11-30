@@ -29,4 +29,15 @@ public class Utils {
 
         return maiorCodigo + 1;
     }
+
+    public static boolean validarNumerico(String texto){
+
+        for (int i = 0; i < texto.length(); i++) {
+            if (texto.charAt(i) < '0' || texto.charAt(i) > '9') {
+                return false;
+            }
+        }
+        return true;
+    }
+
 }
