@@ -15,6 +15,7 @@ public class Clientes {
             System.out.println("4 - Alterar cliente");
             System.out.println("5 - Inativar cliente");
             System.out.println("6 - Ordenar por nome");
+            System.out.println("7 - Listar clientes inativos");
             System.out.println("0 - Voltar");
 
 
@@ -49,8 +50,12 @@ public class Clientes {
                     matrizClientes = inativarCliente(matrizClientes, input);
                     break;
                 case 6:
-                    ordenarPorNome(matrizClientes);
-                    listarClientesAtivos(matrizClientes);
+                    String[][] copia = copiarMatrizClientes(matrizClientes);
+                    ordenarPorNome(copia);
+                    listarClientesAtivos(copia);
+                    break;
+                case 7:
+                    listarClientesInativos(matrizClientes);
                     break;
                 case 0:
                     break;
@@ -104,7 +109,28 @@ public class Clientes {
 
         for (int i = 0; i < matrizClientes.length; i++) {
 
-            if(matrizClientes[i][7].equalsIgnoreCase("ativo")) {
+            if("ativo".equalsIgnoreCase(matrizClientes[i][7])) {
+
+                Utils.imprimirLinhas(matrizClientes[i], tamanhos);
+            }
+        }
+    }
+
+    private static void listarClientesInativos(String[][] matrizClientes) {
+
+
+        String[] cabecalho = {
+                "CODIGO", "NOME", "CPF/CNPJ", "NASCIMENTO",
+                "SEXO", "CIDADE", "ESTADO", "STATUS"
+        };
+
+        int[] tamanhos = {8, 30, 15, 15, 10, 20, 10, 10};
+
+        Utils.imprimirLinhas(cabecalho, tamanhos);
+
+        for (int i = 0; i < matrizClientes.length; i++) {
+
+            if("inativo".equalsIgnoreCase(matrizClientes[i][7])) {
 
                 Utils.imprimirLinhas(matrizClientes[i], tamanhos);
             }
@@ -113,24 +139,29 @@ public class Clientes {
 
     private static void consultarClienteCodigo(String[][] matrizClientes, Scanner input) {
 
-        System.out.println("Digite o código do cliente: ");
-        int codigo = input.nextInt();
-        String codigoStr = String.valueOf(codigo);
+        while (true) {
+            System.out.println("Digite o código do cliente: ");
+            String codigoStr = input.nextLine();
+            if (Utils.validarNumerico(codigoStr)) {
+                int posicao = localizarCliente(matrizClientes, codigoStr);
 
-        int posicao = localizarCliente(matrizClientes, codigoStr);
+                if (posicao != -1) {
+                    System.out.println("CODIGO | NOME | CPF/CNPJ | NASCIMENTO | SEXO | CIDADE | ESTADO | STATUS");
 
-        if(posicao != -1){
-            System.out.println("CODIGO | NOME | CPF/CNPJ | NASCIMENTO | SEXO | CIDADE | ESTADO | STATUS");
+                    for (int j = 0; j < 8; j++) {
+                        System.out.print(matrizClientes[posicao][j] + " | ");
+                    }
 
-            for (int j = 0; j < 8; j++) {
-                System.out.print(matrizClientes[posicao][j] + " | ");
+                    System.out.println();
+                    break;
+                } else {
+                    System.out.println("Cliente com código " + codigoStr + " não encontrado");
+                }
+            } else {
+                System.out.println("Código inválido. tente novamente!");
             }
-
-            System.out.println();
-
-        } else {
-            System.out.println("Cliente com código " + codigo + " não encontrado");
         }
+
 
     }
 
@@ -201,32 +232,41 @@ public class Clientes {
     }
 
     private static String[][] inativarCliente(String[][] matrizClientes, Scanner input) {
+
         listarClientesAtivos(matrizClientes);
-        System.out.println("Digite o código do cliente que deseja excluir: ");
-        int codigo = input.nextInt();
-        input.nextLine();
-        String codigoStr = String.valueOf(codigo);
 
-        int posicao = localizarCliente(matrizClientes, codigoStr);
+        while (true) {
+            System.out.println("Digite o código do cliente que deseja excluir: ");
+
+            String codigoStr = input.nextLine();
+            if (Utils.validarNumerico(codigoStr)) {
+
+                int posicao = localizarCliente(matrizClientes, codigoStr);
 
 
-        if(posicao != -1 && matrizClientes[posicao][7].equalsIgnoreCase("Ativo")) {
+                if (posicao != -1 && matrizClientes[posicao][7].equalsIgnoreCase("Ativo")) {
 
-            for (int j = 0; j < 8; j++) {
-                System.out.print(matrizClientes[posicao][j] + " | ");
+                    for (int j = 0; j < 8; j++) {
+                        System.out.print(matrizClientes[posicao][j] + " | ");
+                    }
+                    System.out.println();
+                    System.out.println("Confirma exclusão? (S/N)");
+                    String confirmacao = input.nextLine();
+                    if (confirmacao.equalsIgnoreCase("S")) {
+                        int colunaStatus = matrizClientes[posicao].length - 1;
+                        matrizClientes[posicao][colunaStatus] = "Inativo";
+                        System.out.println("Cliente inativado com sucesso");
+                        break;
+                    } else {
+                        System.out.println("Operação cancelada");
+                    }
+                } else {
+                    System.out.println("Cliente não encontrado ou já está inativo");
+                }
+            } else {
+                System.out.println("Código inválido. tente novamente!");
             }
-            System.out.println();
-            System.out.println("Confirma exclusão? (S/N)");
-            String confirmacao = input.nextLine();
-            if(confirmacao.equalsIgnoreCase("S")) {
-                int colunaStatus = matrizClientes[posicao].length - 1;
-                matrizClientes[posicao][colunaStatus] = "Inativo";
-                System.out.println("Cliente inativado com sucesso");
-            }else {
-                System.out.println("Operação cancelada");
-            }
-        } else{
-            System.out.println("Cliente não encontrado ou já está inativo");        }
+        }
 
         return matrizClientes;
     }
@@ -591,5 +631,18 @@ public class Clientes {
         } while (!validacaoCompleta);
 
         return status;
+    }
+
+    private static String[][] copiarMatrizClientes(String[][] matrizClientes) {
+
+        String[][] copia = new String[matrizClientes.length][matrizClientes[0].length];
+
+        for (int i = 0; i < matrizClientes.length; i++) {
+            for (int j = 0; j < matrizClientes[i].length; j++) {
+                copia[i][j] = matrizClientes[i][j];
+            }
+        }
+
+        return copia;
     }
 }
