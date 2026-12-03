@@ -36,7 +36,7 @@ public class Main {
             switch (opcMenu) {
                 case 1:
                     matrizClientes = Clientes.carregarClientesCSV();
-                    Clientes.menuCliente(matrizClientes);
+                    Clientes.menuCliente(matrizClientes, input);
                     break;
                 case 2:
                     Contatos.menuContato();

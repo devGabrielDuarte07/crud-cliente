@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 public class Clientes {
 
-    public static String[][] menuCliente(String[][] matrizClientes){
+    public static String[][] menuCliente(String[][] matrizClientes, Scanner input){
         int opcCliente = 0;
         do {
             System.out.println("1 - Incluir cliente");
@@ -16,10 +16,8 @@ public class Clientes {
             System.out.println("5 - Inativar cliente");
             System.out.println("6 - Ordenar por nome");
             System.out.println("7 - Listar clientes inativos");
+            System.out.println("8 - Ativar cliente");
             System.out.println("0 - Voltar");
-
-
-            Scanner input = new Scanner(System.in);
 
             while (true) {
                 System.out.print("Escolha uma opção: ");
@@ -56,6 +54,9 @@ public class Clientes {
                     break;
                 case 7:
                     listarClientesInativos(matrizClientes);
+                    break;
+                case 8:
+                    ativarCliente(matrizClientes, input);
                     break;
                 case 0:
                     break;
@@ -97,15 +98,9 @@ public class Clientes {
 
     private static void listarClientesAtivos(String[][] matrizClientes) {
 
-
-        String[] cabecalho = {
-                "CODIGO", "NOME", "CPF/CNPJ", "NASCIMENTO",
-                "SEXO", "CIDADE", "ESTADO", "STATUS"
-        };
-
         int[] tamanhos = {8, 30, 15, 15, 10, 20, 10, 10};
 
-        Utils.imprimirLinhas(cabecalho, tamanhos);
+        imprimirCabecalhoCliente(tamanhos);
 
         for (int i = 0; i < matrizClientes.length; i++) {
 
@@ -119,14 +114,9 @@ public class Clientes {
     private static void listarClientesInativos(String[][] matrizClientes) {
 
 
-        String[] cabecalho = {
-                "CODIGO", "NOME", "CPF/CNPJ", "NASCIMENTO",
-                "SEXO", "CIDADE", "ESTADO", "STATUS"
-        };
-
         int[] tamanhos = {8, 30, 15, 15, 10, 20, 10, 10};
 
-        Utils.imprimirLinhas(cabecalho, tamanhos);
+        imprimirCabecalhoCliente(tamanhos);
 
         for (int i = 0; i < matrizClientes.length; i++) {
 
@@ -140,8 +130,14 @@ public class Clientes {
     private static void consultarClienteCodigo(String[][] matrizClientes, Scanner input) {
 
         while (true) {
-            System.out.println("Digite o código do cliente: ");
+            System.out.println("Digite o código do cliente(0 para voltar): ");
             String codigoStr = input.nextLine();
+
+            if (codigoStr.equals("0")) {
+                System.out.println("Operação cancelada.");
+                break;
+            }
+
             if (Utils.validarNumerico(codigoStr)) {
                 int posicao = localizarCliente(matrizClientes, codigoStr);
 
@@ -169,65 +165,97 @@ public class Clientes {
 
         listarClientesAtivos(matrizClientes);
 
-        System.out.println("Digite o código do cliente que deseja alterar: ");
-        int codigo = input.nextInt();
-        input.nextLine();
-        String codigoStr = String.valueOf(codigo);
+        while (true) {
+            System.out.println("Digite o código do cliente que deseja alterar (0 para voltar): ");
 
-        int posicao = localizarCliente(matrizClientes, codigoStr);
+            String codigoStr = input.nextLine();
 
-        if(posicao != -1 && matrizClientes[posicao][7].equalsIgnoreCase("Ativo")){
-            for (int j = 0; j < 8; j++) {
-                System.out.print(matrizClientes[posicao][j] + " | ");
+            if (codigoStr.equals("0")) {
+                System.out.println("Operação cancelada.");
+                break;
             }
-            System.out.println();
-            System.out.println("Deseja alterar esse cliente? (S/N)");
-            String confirmacao = input.nextLine();
-            if(confirmacao.equalsIgnoreCase("S")) {
-                System.out.println("O que deseja alterar?");
-                System.out.println("1 - Nome");
-                System.out.println("2 - CPF/CNPJ");
-                System.out.println("3 - Data de nascimento");
-                System.out.println("4 - Sexo");
-                System.out.println("5 - Cidade");
-                System.out.println("6 - Estado");
-                System.out.println("7 - Status");
 
-                System.out.print("Escolha uma opção: ");
-                int opcao = input.nextInt();
-                input.nextLine();
-                switch (opcao) {
-                    case 1:
-                        alterarCampoCliente(matrizClientes, posicao, 1, "nome", input);
+            if (Utils.validarNumerico(codigoStr)) {
+
+                int posicao = localizarCliente(matrizClientes, codigoStr);
+
+                if (posicao != -1 && "ativo".equalsIgnoreCase(matrizClientes[posicao][7])) {
+
+                    int[] tamanhos = {8, 30, 15, 15, 10, 20, 10, 10};
+
+                    imprimirCabecalhoCliente(tamanhos);
+                    Utils.imprimirLinhas(matrizClientes[posicao], tamanhos);
+
+                    System.out.println();
+                    System.out.println("Deseja alterar esse cliente? (S/N)");
+                    String confirmacao = input.nextLine();
+
+                    if (confirmacao.equalsIgnoreCase("S")) {
+
+                        System.out.println("O que deseja alterar?");
+                        System.out.println("1 - Nome");
+                        System.out.println("2 - CPF/CNPJ");
+                        System.out.println("3 - Data de nascimento");
+                        System.out.println("4 - Sexo");
+                        System.out.println("5 - Cidade");
+                        System.out.println("6 - Estado");
+                        System.out.println("7 - Status");
+
+                        int opcao;
+
+                        while (true) {
+                            System.out.print("Escolha uma opção: ");
+                            String opcaoStr = input.nextLine();
+
+                            if (Utils.validarNumerico(opcaoStr)) {
+                                opcao = Integer.parseInt(opcaoStr);
+
+                                if (opcao >= 1 && opcao <= 7) {
+                                    break;
+                                }
+                            }
+
+                            System.out.println("Opção inválida! Digite um número de 1 a 7.");
+                        }
+
+                        switch (opcao) {
+                            case 1:
+                                alterarCampoCliente(matrizClientes, posicao, 1, "nome", input);
+                                break;
+                            case 2:
+                                alterarCampoCliente(matrizClientes, posicao, 2, "CPF/CNPJ", input);
+                                break;
+                            case 3:
+                                alterarCampoCliente(matrizClientes, posicao, 3, "data de nascimento", input);
+                                break;
+                            case 4:
+                                alterarCampoCliente(matrizClientes, posicao, 4, "sexo", input);
+                                break;
+                            case 5:
+                                alterarCampoCliente(matrizClientes, posicao, 5, "cidade", input);
+                                break;
+                            case 6:
+                                alterarCampoCliente(matrizClientes, posicao, 6, "estado", input);
+                                break;
+                            case 7:
+                                alterarCampoCliente(matrizClientes, posicao, 7, "status", input);
+                                break;
+                        }
+
                         break;
-                    case 2:
-                        alterarCampoCliente(matrizClientes, posicao, 2, "CPF/CNPJ", input);
+
+                    } else {
+                        System.out.println("Operação cancelada.");
                         break;
-                    case 3:
-                        alterarCampoCliente(matrizClientes, posicao, 3, "data de nascimento", input);
-                        break;
-                    case 4:
-                        alterarCampoCliente(matrizClientes, posicao, 4, "sexo", input);
-                        break;
-                    case 5:
-                        alterarCampoCliente(matrizClientes, posicao, 5, "cidade", input);
-                        break;
-                    case 6:
-                        alterarCampoCliente(matrizClientes, posicao, 6, "estado", input);
-                        break;
-                    case 7:
-                        alterarCampoCliente(matrizClientes, posicao, 7, "status", input);
-                        break;
-                    default:
-                        System.out.println("Opção inválida");
-                        break;
+                    }
+
+                } else {
+                    System.out.println("Cliente não encontrado ou está inativo.");
                 }
-            } else {
-                System.out.println("Operação cancelada");
-            }
 
-        } else {
-            System.out.println("Cliente não encontrado ou está inativo");
+            } else {
+                System.out.println("Código inválido. Tente novamente!");
+            }
         }
     }
 
@@ -236,15 +264,20 @@ public class Clientes {
         listarClientesAtivos(matrizClientes);
 
         while (true) {
-            System.out.println("Digite o código do cliente que deseja excluir: ");
+            System.out.println("Digite o código do cliente que deseja excluir(0 para voltar): ");
 
             String codigoStr = input.nextLine();
+
+            if (codigoStr.equals("0")) {
+                System.out.println("Operação cancelada.");
+                break;
+            }
             if (Utils.validarNumerico(codigoStr)) {
 
                 int posicao = localizarCliente(matrizClientes, codigoStr);
 
 
-                if (posicao != -1 && matrizClientes[posicao][7].equalsIgnoreCase("Ativo")) {
+                if (posicao != -1 && "ativo".equalsIgnoreCase(matrizClientes[posicao][7])) {
 
                     for (int j = 0; j < 8; j++) {
                         System.out.print(matrizClientes[posicao][j] + " | ");
@@ -262,6 +295,50 @@ public class Clientes {
                     }
                 } else {
                     System.out.println("Cliente não encontrado ou já está inativo");
+                }
+            } else {
+                System.out.println("Código inválido. tente novamente!");
+            }
+        }
+
+        return matrizClientes;
+    }
+
+    private static String[][] ativarCliente(String[][] matrizClientes, Scanner input){
+        listarClientesInativos(matrizClientes);
+
+        while (true) {
+            System.out.println("Digite o código do cliente que deseja ativar(0 para voltar): ");
+
+            String codigoStr = input.nextLine();
+
+            if (codigoStr.equals("0")) {
+                System.out.println("Operação cancelada.");
+                break;
+            }
+            if (Utils.validarNumerico(codigoStr)) {
+
+                int posicao = localizarCliente(matrizClientes, codigoStr);
+
+
+                if (posicao != -1 && "inativo".equalsIgnoreCase(matrizClientes[posicao][7])) {
+
+                    for (int j = 0; j < 8; j++) {
+                        System.out.print(matrizClientes[posicao][j] + " | ");
+                    }
+                    System.out.println();
+                    System.out.println("Confirma ativação? (S/N)");
+                    String confirmacao = input.nextLine();
+                    if (confirmacao.equalsIgnoreCase("S")) {
+                        int colunaStatus = matrizClientes[posicao].length - 1;
+                        matrizClientes[posicao][colunaStatus] = "ativo";
+                        System.out.println("Cliente ativado com sucesso");
+                        break;
+                    } else {
+                        System.out.println("Operação cancelada");
+                    }
+                } else {
+                    System.out.println("Cliente não encontrado ou já está ativo");
                 }
             } else {
                 System.out.println("Código inválido. tente novamente!");
@@ -645,4 +722,14 @@ public class Clientes {
 
         return copia;
     }
+
+    private static void imprimirCabecalhoCliente(int[] tamanhos){
+        String[] cabecalho = {
+                "CODIGO", "NOME", "CPF/CNPJ", "NASCIMENTO",
+                "SEXO", "CIDADE", "ESTADO", "STATUS"
+        };
+
+        Utils.imprimirLinhas(cabecalho, tamanhos);
+    }
+
 }
