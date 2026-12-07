@@ -8,6 +8,8 @@ public class Main {
 
         String[][] matrizClientes = new String[0][8];
         String[][] matrizContatos = new String[0][5];
+        matrizClientes = Clientes.carregarClientesCSV();
+        matrizContatos = Contatos.carregarContatosCSV();
         menuPrincipal(matrizClientes, matrizContatos);
 
     }
@@ -36,17 +38,12 @@ public class Main {
             }
             switch (opcMenu) {
                 case 1:
-                    matrizClientes = Clientes.carregarClientesCSV();
-                    Clientes.menuCliente(matrizClientes, input);
+                    Clientes.menuCliente(matrizClientes, matrizContatos, input);
                     break;
                 case 2:
-                    matrizClientes = Clientes.carregarClientesCSV();
-                    matrizContatos = Contatos.carregarContatosCSV();
                     Contatos.menuContato(matrizContatos, matrizClientes, input);
                     break;
                 case 3:
-                    matrizClientes = Clientes.carregarClientesCSV();
-                    matrizContatos = Contatos.carregarContatosCSV();
                     Relatorios.menuRelatorios(matrizClientes, matrizContatos, input);
                     break;
                 case 0:

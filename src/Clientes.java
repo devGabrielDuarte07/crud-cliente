@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 public class Clientes {
 
-    public static String[][] menuCliente(String[][] matrizClientes, Scanner input){
+    public static String[][] menuCliente(String[][] matrizClientes, String[][] matrizContatos, Scanner input){
         int opcCliente = 0;
         do {
             System.out.println("1 - Incluir cliente");
@@ -45,7 +45,7 @@ public class Clientes {
                     alterarCliente(matrizClientes, input);
                     break;
                 case 5:
-                    matrizClientes = inativarCliente(matrizClientes, input);
+                    matrizClientes = inativarCliente(matrizClientes, matrizContatos, input);
                     break;
                 case 6:
                     String[][] copia = copiarMatrizClientes(matrizClientes);
@@ -257,7 +257,7 @@ public class Clientes {
         }
     }
 
-    private static String[][] inativarCliente(String[][] matrizClientes, Scanner input) {
+    private static String[][] inativarCliente(String[][] matrizClientes, String[][] matrizContatos, Scanner input) {
 
         listarClientesAtivos(matrizClientes);
 
@@ -286,6 +286,14 @@ public class Clientes {
                     if (confirmacao.equalsIgnoreCase("S")) {
                         int colunaStatus = matrizClientes[posicao].length - 1;
                         matrizClientes[posicao][colunaStatus] = "Inativo";
+
+                        for (int i = 0; i < matrizContatos.length; i++) {
+
+                            if(matrizClientes[posicao][0].equalsIgnoreCase(matrizContatos[i][1]) && "ativo".equalsIgnoreCase(matrizContatos[i][4])){
+
+                                matrizContatos[i][4] = "Inativo";
+                            }
+                        }
                         System.out.println("Cliente inativado com sucesso");
                         break;
                     } else {
@@ -401,7 +409,7 @@ public class Clientes {
                 }
             }
 
-            System.out.println("✓ " + contador + " clientes foram carregados do arquivo.");
+
 
         } catch (IOException e) {
             System.out.println("\n✗ Erro ao ler arquivo " + arquivo + ": " + e.getMessage());

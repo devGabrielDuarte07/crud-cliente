@@ -361,7 +361,7 @@ public class Contatos {
                 }
             }
 
-            System.out.println("✓ " + contador + " contatos foram carregados do arquivo.");
+
 
         } catch (IOException e) {
             System.out.println("\n✗ Erro ao ler arquivo " + arquivo + ": " + e.getMessage());
