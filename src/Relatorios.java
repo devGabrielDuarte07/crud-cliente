@@ -90,5 +90,44 @@ public class Relatorios {
 
     private static void sumarizarDados(String[][] matrizClientes, String[][] matrizContatos) {
 
+        int totalClientes = 0;
+        int totalContatos = 0;
+        int clientesSemContato = 0;
+
+        for (int i = 0; i < matrizClientes.length; i++) {
+
+            if ("ativo".equalsIgnoreCase(matrizClientes[i][7])) {
+
+                totalClientes++;
+
+                int quantidadeContatos = 0;
+
+                for (int j = 0; j < matrizContatos.length; j++) {
+
+                    if (matrizClientes[i][0].equals(matrizContatos[j][1])
+                            && "ativo".equalsIgnoreCase(matrizContatos[j][4])) {
+
+                        quantidadeContatos++;
+                        totalContatos++;
+                    }
+                }
+
+                if (quantidadeContatos == 0) {
+                    clientesSemContato++;
+                }
+            }
+        }
+
+        double mediaContatos = 0;
+
+        if (totalClientes > 0) {
+            mediaContatos = (double) totalContatos / totalClientes;
+        }
+
+        System.out.println("\n===== SUMARIZAÇÃO DE DADOS =====");
+        System.out.println("Total de clientes ativos: " + totalClientes);
+        System.out.println("Total de contatos ativos: " + totalContatos);
+        System.out.printf("Média de contatos por cliente: %.2f%n", mediaContatos);
+        System.out.println("Clientes ativos sem contato: " + clientesSemContato);
     }
 }
