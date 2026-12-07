@@ -34,13 +34,13 @@ public class Contatos {
                     incluirContato();
                     break;
                 case 2:
-                    listarContatoPorStatus(matrizContato, matrizCliente, "ativo");
+                    listarContatosPorStatus(matrizContato, matrizCliente, "ativo");
                     break;
                 case 3:
                     listarContatoDeUmCliente(matrizContato, matrizCliente, input);
                     break;
                 case 4:
-                    alterarContato();
+                    alterarContato(matrizContato, matrizCliente, input);
                     break;
                 case 5:
                     inativarContato(matrizContato, matrizCliente, input);
@@ -49,7 +49,7 @@ public class Contatos {
                     ativarContato(matrizContato, matrizCliente, input);
                     break;
                 case 7:
-                    listarContatoPorStatus(matrizContato, matrizCliente, "inativo");
+                    listarContatosPorStatus(matrizContato, matrizCliente, "inativo");
                     break;
                 case 0:
                     break;
@@ -63,7 +63,7 @@ public class Contatos {
 
     }
 
-    private static void listarContatoPorStatus(String[][] matrizContatos, String[][] matrizCliente, String status) {
+    private static void listarContatosPorStatus(String[][] matrizContatos, String[][] matrizCliente, String status) {
 
         if (matrizContatos.length == 0) {
             System.out.println("Nenhum contato cadastrado.");
@@ -145,12 +145,66 @@ public class Contatos {
         }
     }
 
-    private static void alterarContato() {
+    private static void alterarContato(String[][] matrizContatos,String[][] matrizCliente, Scanner input) {
 
+        listarContatosPorStatus(matrizContatos, matrizCliente, "Ativo");
+
+        while (true) {
+
+            System.out.println("Digite o código do contato que deseja alterar (0 para voltar): ");
+            String codigoStr = input.nextLine();
+
+            if (codigoStr.equals("0")) {
+                System.out.println("Operação cancelada.");
+                break;
+            }
+
+            if (Utils.validarNumerico(codigoStr)) {
+
+                int posicao = Utils.localizarCodigo(matrizContatos, codigoStr);
+
+                if (posicao != -1 && "ativo".equalsIgnoreCase(matrizContatos[posicao][4])) {
+
+                    System.out.println("O que deseja alterar?");
+                    System.out.println("1 - Tipo");
+                    System.out.println("2 - Valor");
+                    int opcao;
+
+                    while (true) {
+                        System.out.print("Escolha uma opção: ");
+                        String opcaoStr = input.nextLine();
+
+                        if (Utils.validarNumerico(opcaoStr)) {
+                            opcao = Integer.parseInt(opcaoStr);
+
+                            if (opcao >= 1 && opcao <= 2) {
+                                break;
+                            }
+                        }
+
+                        System.out.println("Opção inválida! Digite 1 ou 2.");
+                    }
+
+                    switch (opcao) {
+                        case 1:
+                            alterarTipoContato(matrizContatos, posicao, input);
+                            break;
+                        case 2:
+                            alterarValorContato(matrizContatos, posicao, input);
+                            break;
+                    }
+                    break;
+                } else {
+                    System.out.println("Contato não encontrado ou está inativo.");
+                }
+
+            } else {
+                System.out.println("Código inválido. Tente novamente!");
+            }
+        }
     }
-
     private static String[][] inativarContato(String[][] matrizContato, String[][] matrizClientes, Scanner input) {
-        listarContatoPorStatus(matrizContato,matrizClientes, "ativo");
+        listarContatosPorStatus(matrizContato,matrizClientes, "ativo");
 
         while (true) {
             System.out.println("Digite o código do contato que deseja inativar(0 para voltar): ");
@@ -194,7 +248,7 @@ public class Contatos {
     }
 
     private static String[][] ativarContato(String[][] matrizContato, String[][] matrizClientes, Scanner input) {
-        listarContatoPorStatus(matrizContato,matrizClientes, "inativo");
+        listarContatosPorStatus(matrizContato,matrizClientes, "inativo");
 
         while (true) {
             System.out.println("Digite o código do contato que deseja ativar(0 para voltar): ");
@@ -291,6 +345,77 @@ public class Contatos {
         Utils.imprimirLinhas(cabecalho, tamanhos);
     }
 
+    private static void alterarTipoContato(String[][] matrizContatos, int posicao, Scanner input) {
 
+        System.out.println("Selecione o novo tipo:");
+        System.out.println("1 - Telefone");
+        System.out.println("2 - WhatsApp");
+        System.out.println("3 - Email");
+        System.out.println("4 - Instagram");
+        System.out.println("5 - Site");
+        System.out.println("6 - LinkedIn");
+        System.out.println("7 - Outro");
 
+        int opcao;
+
+        while (true) {
+            System.out.print("Escolha uma opção: ");
+            String opcaoStr = input.nextLine();
+
+            if (Utils.validarNumerico(opcaoStr)) {
+                opcao = Integer.parseInt(opcaoStr);
+
+                if (opcao >= 1 && opcao <= 7) {
+                    break;
+                }
+            }
+
+            System.out.println("Opção inválida! Digite de 1 a 7.");
+        }
+
+        switch (opcao) {
+            case 1:
+                matrizContatos[posicao][2] = "Telefone";
+                break;
+            case 2:
+                matrizContatos[posicao][2] = "WhatsApp";
+                break;
+            case 3:
+                matrizContatos[posicao][2] = "Email";
+                break;
+            case 4:
+                matrizContatos[posicao][2] = "Instagram";
+                break;
+            case 5:
+                matrizContatos[posicao][2] = "Site";
+                break;
+            case 6:
+                matrizContatos[posicao][2] = "LinkedIn";
+                break;
+            case 7:
+                matrizContatos[posicao][2] = "Outro";
+                break;
+        }
+
+        System.out.println("Tipo de contato alterado com sucesso!");
+    }
+
+    private static void alterarValorContato(String[][] matrizContatos, int posicao, Scanner input) {
+
+        System.out.println("Tipo atual: " + matrizContatos[posicao][2]);
+        System.out.println("Valor atual: " + matrizContatos[posicao][3]);
+
+        System.out.print("Digite o novo valor: ");
+        String novoValor = input.nextLine();
+
+        while (novoValor.trim().isEmpty()) {
+            System.out.println("O valor não pode ficar vazio!");
+            System.out.print("Digite o novo valor: ");
+            novoValor = input.nextLine();
+        }
+
+        matrizContatos[posicao][3] = novoValor.trim();
+
+        System.out.println("Valor do contato alterado com sucesso!");
+    }
 }
