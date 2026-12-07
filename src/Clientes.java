@@ -71,7 +71,7 @@ public class Clientes {
 
        int novoCodigo = Utils.maiorCodigo(matrizClientes);
 
-        matrizClientes = aumentarMatrizClientes(matrizClientes);
+        matrizClientes = Utils.aumentarMatriz(matrizClientes, 8);
         int novaLinha = matrizClientes.length - 1;
 
         matrizClientes[novaLinha][0] = String.valueOf(novoCodigo);
@@ -139,7 +139,7 @@ public class Clientes {
             }
 
             if (Utils.validarNumerico(codigoStr)) {
-                int posicao = localizarCliente(matrizClientes, codigoStr);
+                int posicao = Utils.localizarCodigo(matrizClientes, codigoStr);
 
                 if (posicao != -1) {
                     System.out.println("CODIGO | NOME | CPF/CNPJ | NASCIMENTO | SEXO | CIDADE | ESTADO | STATUS");
@@ -157,8 +157,6 @@ public class Clientes {
                 System.out.println("Código inválido. tente novamente!");
             }
         }
-
-
     }
 
     private static void alterarCliente(String[][] matrizClientes, Scanner input) {
@@ -177,7 +175,7 @@ public class Clientes {
 
             if (Utils.validarNumerico(codigoStr)) {
 
-                int posicao = localizarCliente(matrizClientes, codigoStr);
+                int posicao = Utils.localizarCodigo(matrizClientes, codigoStr);
 
                 if (posicao != -1 && "ativo".equalsIgnoreCase(matrizClientes[posicao][7])) {
 
@@ -274,7 +272,7 @@ public class Clientes {
             }
             if (Utils.validarNumerico(codigoStr)) {
 
-                int posicao = localizarCliente(matrizClientes, codigoStr);
+                int posicao = Utils.localizarCodigo(matrizClientes, codigoStr);
 
 
                 if (posicao != -1 && "ativo".equalsIgnoreCase(matrizClientes[posicao][7])) {
@@ -318,7 +316,7 @@ public class Clientes {
             }
             if (Utils.validarNumerico(codigoStr)) {
 
-                int posicao = localizarCliente(matrizClientes, codigoStr);
+                int posicao = Utils.localizarCodigo(matrizClientes, codigoStr);
 
 
                 if (posicao != -1 && "inativo".equalsIgnoreCase(matrizClientes[posicao][7])) {
@@ -386,7 +384,7 @@ public class Clientes {
 
                 if (dados.length >= 8) {
                     // Aumenta a matriz em 1 linha
-                    matrizClientes = aumentarMatrizClientes(matrizClientes);
+                    matrizClientes = Utils.aumentarMatriz(matrizClientes, 8);
                     int indice = matrizClientes.length - 1;
 
                     // Preenche a nova linha com os dados do CSV
@@ -411,27 +409,6 @@ public class Clientes {
         }
 
         return matrizClientes;
-    }
-
-    private static String[][] aumentarMatrizClientes(String[][] matriz) {
-        String[][] novaMatriz = new String[matriz.length + 1][8];
-
-        for (int i = 0; i < matriz.length; i++) {
-            novaMatriz[i] = matriz[i];
-        }
-
-        return novaMatriz;
-    }
-
-
-    private static int localizarCliente(String[][] matrizClientes, String codigo){
-
-        for (int i = 0; i < matrizClientes.length; i++) {
-            if(matrizClientes[i][0] != null && matrizClientes[i][0].equals(codigo)){
-                return i;
-            }
-        }
-        return -1;
     }
 
     private static void alterarCampoCliente(String[][] matrizCliente, int posicao, int coluna, String campo, Scanner input){

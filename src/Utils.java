@@ -3,10 +3,11 @@ public class Utils {
     public static void  imprimirLinhas(String[] dados, int[] tamanhos){
 
         for (int i = 0; i < dados.length; i++) {
-            String espacos = "";
 
+            String espacos = "";
             int tamanhoColuna = tamanhos[i];
             int quantidadeEspacos = tamanhoColuna - dados[i].length();
+
             for (int j = 0; j < quantidadeEspacos; j++) {
                 espacos += " ";
             }
@@ -40,4 +41,23 @@ public class Utils {
         return true;
     }
 
+    public static String[][] aumentarMatriz(String[][] matriz, int colunas) {
+        String[][] novaMatriz = new String[matriz.length + 1][colunas];
+
+        for (int i = 0; i < matriz.length; i++) {
+            novaMatriz[i] = matriz[i];
+        }
+
+        return novaMatriz;
+    }
+
+    public static int localizarCodigo(String[][] matriz, String codigo){
+
+        for (int i = 0; i < matriz.length; i++) {
+            if(matriz[i][0] != null && matriz[i][0].equals(codigo)){
+                return i;
+            }
+        }
+        return -1;
+    }
 }

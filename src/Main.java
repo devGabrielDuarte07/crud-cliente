@@ -7,11 +7,12 @@ public class Main {
 
 
         String[][] matrizClientes = new String[0][8];
-        menuPrincipal(matrizClientes);
+        String[][] matrizContatos = new String[0][5];
+        menuPrincipal(matrizClientes, matrizContatos);
 
     }
 
-    public static void menuPrincipal(String[][] matrizClientes){
+    public static void menuPrincipal(String[][] matrizClientes, String[][] matrizContatos){
         System.out.println("1 - Gerenciar clientes");
         System.out.println("2 - Gerenciar contatos");
         System.out.println("3 - Relatórios");
@@ -39,7 +40,9 @@ public class Main {
                     Clientes.menuCliente(matrizClientes, input);
                     break;
                 case 2:
-                    Contatos.menuContato();
+                    matrizClientes = Clientes.carregarClientesCSV();
+                    matrizContatos = Contatos.carregarContatosCSV();
+                    Contatos.menuContato(matrizContatos, matrizClientes, input);
                     break;
                 case 3:
                     relatorio();
@@ -49,7 +52,6 @@ public class Main {
                     return;
                 default:
                     System.out.println("Opção válida, tente novamente ");
-                    menuPrincipal(matrizClientes);
             }
         } while (opcMenu != 0);
     }

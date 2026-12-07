@@ -4,19 +4,18 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class Contatos {
-    public static void menuContato(){
-        System.out.println("1 - Incluir cliente");
-        System.out.println("2 - Listar clientes");
-        System.out.println("3 - Consultar cliente por código");
-        System.out.println("4 - Apagar cliente");
-        System.out.println("5 - Ordenar por nome");
-        System.out.println("0 - Voltar");
-
+    public static String[][] menuContato(String[][] matrizContato, String[][] matrizCliente, Scanner input){
         int opcContato = 0;
-        Scanner input = new Scanner(System.in);
-
-
         do {
+            System.out.println("1 - Incluir contato");
+            System.out.println("2 - Listar contatos ativos");
+            System.out.println("3 - Listar contatos de um cliente");
+            System.out.println("4 - Alterar contato");
+            System.out.println("5 - Inativar contato");
+            System.out.println("6 - Ativar contato");
+            System.out.println("7 - Listar contatos inativos");
+            System.out.println("0 - Voltar");
+
             while (true) {
                 System.out.print("Escolha uma opção: ");
 
@@ -35,43 +34,210 @@ public class Contatos {
                     incluirContato();
                     break;
                 case 2:
-                    listarContato();
+                    listarContatoPorStatus(matrizContato, matrizCliente, "ativo");
                     break;
                 case 3:
-                    listarContatoDeUmCliente();
+                    listarContatoDeUmCliente(matrizContato, matrizCliente, input);
                     break;
                 case 4:
                     alterarContato();
                     break;
                 case 5:
-                    apagarContato();
+                    inativarContato(matrizContato, matrizCliente, input);
+                    break;
+                case 6:
+                    ativarContato(matrizContato, matrizCliente, input);
+                    break;
+                case 7:
+                    listarContatoPorStatus(matrizContato, matrizCliente, "inativo");
                     break;
                 case 0:
                     break;
             }
         }while (opcContato != 0);
-    }
 
-    private static void apagarContato() {
-    }
-
-    private static void alterarContato() {
-
-    }
-
-    private static void listarContatoDeUmCliente() {
-
-    }
-
-    private static void listarContato() {
-
+        return matrizContato;
     }
 
     private static void incluirContato() {
 
     }
 
-    private static String[][] carregarContatosCSV() {
+    private static void listarContatoPorStatus(String[][] matrizContatos, String[][] matrizCliente, String status) {
+
+        if (matrizContatos.length == 0) {
+            System.out.println("Nenhum contato cadastrado.");
+            return;
+        }
+
+        int[] tamanhos = {12, 12, 20, 15, 30, 10};
+
+        imprimirCabecalhoContato(tamanhos);
+
+        for (int i = 0; i < matrizContatos.length; i++) {
+
+            if (status.equalsIgnoreCase(matrizContatos[i][4])) {
+
+                String nomeCliente = "Nao encontrado";
+
+                // JOIN manual: procura o cliente pelo código
+                for (int j = 0; j < matrizCliente.length; j++) {
+
+                    if (matrizContatos[i][1].equals(matrizCliente[j][0])) {
+                        nomeCliente = matrizCliente[j][1];
+                        break;
+                    }
+                }
+
+                String[] linha = {
+                        matrizContatos[i][0],
+                        matrizContatos[i][1],
+                        nomeCliente,
+                        matrizContatos[i][2],
+                        matrizContatos[i][3],
+                        matrizContatos[i][4]
+                };
+
+                Utils.imprimirLinhas(linha, tamanhos);
+            }
+        }
+    }
+
+    private static void listarContatoDeUmCliente(String[][] matrizContatos, String[][] matrizCliente, Scanner input) {
+
+        System.out.print("Digite o código do cliente: ");
+        String codigoCliente = input.nextLine();
+
+        int posicao = Utils.localizarCodigo(matrizCliente, codigoCliente);
+
+        if (posicao == -1) {
+            System.out.println("Cliente não encontrado!");
+            return;
+        }
+
+        int[] tamanhos = {12, 12, 20, 15, 30, 10};
+
+        imprimirCabecalhoContato(tamanhos);
+
+        boolean encontrou = false;
+
+        for (int i = 0; i < matrizContatos.length; i++) {
+
+            if (matrizContatos[i][1].equals(codigoCliente)
+                    && "ativo".equalsIgnoreCase(matrizContatos[i][4])) {
+
+                String[] linha = {
+                        matrizContatos[i][0],
+                        matrizContatos[i][1],
+                        matrizCliente[posicao][1],
+                        matrizContatos[i][2],
+                        matrizContatos[i][3],
+                        matrizContatos[i][4]
+                };
+
+                Utils.imprimirLinhas(linha, tamanhos);
+                encontrou = true;
+            }
+        }
+
+        if (!encontrou) {
+            System.out.println("Esse cliente não possui contatos ativos.");
+        }
+    }
+
+    private static void alterarContato() {
+
+    }
+
+    private static String[][] inativarContato(String[][] matrizContato, String[][] matrizClientes, Scanner input) {
+        listarContatoPorStatus(matrizContato,matrizClientes, "ativo");
+
+        while (true) {
+            System.out.println("Digite o código do contato que deseja inativar(0 para voltar): ");
+
+            String codigoStr = input.nextLine();
+
+            if (codigoStr.equals("0")) {
+                System.out.println("Operação cancelada.");
+                break;
+            }
+            if (Utils.validarNumerico(codigoStr)) {
+
+                int posicao = Utils.localizarCodigo(matrizContato, codigoStr);
+
+
+                if (posicao != -1 && "ativo".equalsIgnoreCase(matrizContato[posicao][4])) {
+
+                    for (int j = 0; j < 5; j++) {
+                        System.out.print(matrizContato[posicao][j] + " | ");
+                    }
+                    System.out.println();
+                    System.out.println("Confirma exclusão? (S/N)");
+                    String confirmacao = input.nextLine();
+                    if (confirmacao.equalsIgnoreCase("S")) {
+                        int colunaStatus = matrizContato[posicao].length - 1;
+                        matrizContato[posicao][colunaStatus] = "Inativo";
+                        System.out.println("Contato inativado com sucesso");
+                        break;
+                    } else {
+                        System.out.println("Operação cancelada");
+                    }
+                } else {
+                    System.out.println("Contato não encontrado ou já está inativo");
+                }
+            } else {
+                System.out.println("Código inválido. tente novamente!");
+            }
+        }
+
+        return matrizContato;
+    }
+
+    private static String[][] ativarContato(String[][] matrizContato, String[][] matrizClientes, Scanner input) {
+        listarContatoPorStatus(matrizContato,matrizClientes, "inativo");
+
+        while (true) {
+            System.out.println("Digite o código do contato que deseja ativar(0 para voltar): ");
+
+            String codigoStr = input.nextLine();
+
+            if (codigoStr.equals("0")) {
+                System.out.println("Operação cancelada.");
+                break;
+            }
+            if (Utils.validarNumerico(codigoStr)) {
+
+                int posicao = Utils.localizarCodigo(matrizContato, codigoStr);
+
+
+                if (posicao != -1 && "inativo".equalsIgnoreCase(matrizContato[posicao][4])) {
+
+                    for (int j = 0; j < 5; j++) {
+                        System.out.print(matrizContato[posicao][j] + " | ");
+                    }
+                    System.out.println();
+                    System.out.println("Confirma ativação? (S/N)");
+                    String confirmacao = input.nextLine();
+                    if (confirmacao.equalsIgnoreCase("S")) {
+                        int colunaStatus = matrizContato[posicao].length - 1;
+                        matrizContato[posicao][colunaStatus] = "Ativo";
+                        System.out.println("Contato ativado com sucesso");
+                        break;
+                    } else {
+                        System.out.println("Operação cancelada");
+                    }
+                } else {
+                    System.out.println("Contato não encontrado ou já está ativo");
+                }
+            } else {
+                System.out.println("Código inválido. tente novamente!");
+            }
+        }
+
+        return matrizContato;
+    }
+
+    public static String[][] carregarContatosCSV() {
         String arquivo = "contatos.csv";
         String[][] matrizContatos = new String[0][5];
         int contador = 0;
@@ -92,7 +258,7 @@ public class Contatos {
 
                 if (dados.length >= 5) {
                     // Aumenta a matriz em 1 linha
-                    matrizContatos = aumentarMatrizContatos(matrizContatos);
+                    matrizContatos = Utils.aumentarMatriz(matrizContatos, 5);
                     int indice = matrizContatos.length - 1;
 
                     // Preenche a nova linha com os dados do CSV
@@ -116,10 +282,15 @@ public class Contatos {
         return matrizContatos;
     }
 
-    private static String[][] aumentarMatrizContatos(String[][] matrizContatos) {
+    private static void imprimirCabecalhoContato(int[] tamanhos) {
 
-        String[][] novaMatriz = new String[1][1];
-        return novaMatriz;
+        String[] cabecalho = {
+                "COD_CONT", "COD_CLI", "NOME_CLIENTE", "TIPO", "VALOR", "STATUS"
+        };
+
+        Utils.imprimirLinhas(cabecalho, tamanhos);
     }
+
+
 
 }
