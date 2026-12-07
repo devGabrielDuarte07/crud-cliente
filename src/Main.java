@@ -45,7 +45,9 @@ public class Main {
                     Contatos.menuContato(matrizContatos, matrizClientes, input);
                     break;
                 case 3:
-                    relatorio();
+                    matrizClientes = Clientes.carregarClientesCSV();
+                    matrizContatos = Contatos.carregarContatosCSV();
+                    Relatorios.menuRelatorios(matrizClientes, matrizContatos, input);
                     break;
                 case 0:
                     System.out.println("Até mais...");
@@ -59,10 +61,6 @@ public class Main {
 
 
 
-
-    private static void relatorio() {
-        System.out.println("relatio");
-    }
 
 
 }
