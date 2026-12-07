@@ -31,7 +31,7 @@ public class Contatos {
 
             switch (opcContato){
                 case 1:
-                    incluirContato();
+                    matrizContato = incluirContato(matrizContato, matrizCliente, input);
                     break;
                 case 2:
                     listarContatosPorStatus(matrizContato, matrizCliente, "ativo");
@@ -59,8 +59,29 @@ public class Contatos {
         return matrizContato;
     }
 
-    private static void incluirContato() {
+    private static String[][] incluirContato(String[][] matrizContatos, String[][] matrizCliente, Scanner input) {
 
+        int posicaoCliente = selecionarCliente(matrizCliente, input);
+
+        if (posicaoCliente == -1) {
+            return matrizContatos;
+        }
+
+        String tipoContato = selecionarTipoContato(input);
+        String valorContato = validarValorContato(input);
+        int codigoContato = Utils.maiorCodigo(matrizContatos);
+        matrizContatos = Utils.aumentarMatriz(matrizContatos, 5);
+        int novaPosicao = matrizContatos.length - 1;
+
+        matrizContatos[novaPosicao][0] = String.valueOf(codigoContato);
+        matrizContatos[novaPosicao][1] = matrizCliente[posicaoCliente][0];
+        matrizContatos[novaPosicao][2] = tipoContato;
+        matrizContatos[novaPosicao][3] = valorContato;
+        matrizContatos[novaPosicao][4] = "ATIVO";
+
+        System.out.println("Contato cadastrado com sucesso!");
+
+        return matrizContatos;
     }
 
     private static void listarContatosPorStatus(String[][] matrizContatos, String[][] matrizCliente, String status) {
@@ -74,13 +95,14 @@ public class Contatos {
 
         imprimirCabecalhoContato(tamanhos);
 
+        boolean encontrou = false;
+
         for (int i = 0; i < matrizContatos.length; i++) {
 
             if (status.equalsIgnoreCase(matrizContatos[i][4])) {
 
                 String nomeCliente = "Nao encontrado";
 
-                // JOIN manual: procura o cliente pelo código
                 for (int j = 0; j < matrizCliente.length; j++) {
 
                     if (matrizContatos[i][1].equals(matrizCliente[j][0])) {
@@ -99,7 +121,12 @@ public class Contatos {
                 };
 
                 Utils.imprimirLinhas(linha, tamanhos);
+                encontrou = true;
             }
+        }
+
+        if (!encontrou) {
+            System.out.println("Nenhum contato " + status.toLowerCase() + " encontrado.");
         }
     }
 
@@ -107,6 +134,11 @@ public class Contatos {
 
         System.out.print("Digite o código do cliente: ");
         String codigoCliente = input.nextLine();
+
+        if (!Utils.validarNumerico(codigoCliente)) {
+            System.out.println("Código inválido!");
+            return;
+        }
 
         int posicao = Utils.localizarCodigo(matrizCliente, codigoCliente);
 
@@ -203,6 +235,7 @@ public class Contatos {
             }
         }
     }
+
     private static String[][] inativarContato(String[][] matrizContato, String[][] matrizClientes, Scanner input) {
         listarContatosPorStatus(matrizContato,matrizClientes, "ativo");
 
@@ -235,6 +268,7 @@ public class Contatos {
                         break;
                     } else {
                         System.out.println("Operação cancelada");
+                        break;
                     }
                 } else {
                     System.out.println("Contato não encontrado ou já está inativo");
@@ -279,6 +313,7 @@ public class Contatos {
                         break;
                     } else {
                         System.out.println("Operação cancelada");
+                        break;
                     }
                 } else {
                     System.out.println("Contato não encontrado ou já está ativo");
@@ -343,6 +378,89 @@ public class Contatos {
         };
 
         Utils.imprimirLinhas(cabecalho, tamanhos);
+    }
+
+    private static int selecionarCliente(String[][] matrizCliente, Scanner input) {
+
+        while (true) {
+            System.out.print("Digite o código do cliente (0 para cancelar): ");
+            String codigoCliente = input.nextLine();
+
+            if (codigoCliente.equals("0")) {
+                System.out.println("Operação cancelada.");
+                return -1;
+            }
+
+            if (Utils.validarNumerico(codigoCliente)) {
+
+                int posicao = Utils.localizarCodigo(matrizCliente, codigoCliente);
+
+                if (posicao != -1 && "ativo".equalsIgnoreCase(matrizCliente[posicao][7])) {
+                    System.out.println("Cliente selecionado: " + matrizCliente[posicao][1]);
+                    return posicao;
+                }
+
+                System.out.println("Cliente não encontrado ou está inativo!");
+
+            } else {
+                System.out.println("Código inválido! Tente novamente.");
+            }
+        }
+    }
+
+    private static String selecionarTipoContato(Scanner input) {
+
+        System.out.println("Selecione o tipo de contato:");
+        System.out.println("1 - Telefone");
+        System.out.println("2 - WhatsApp");
+        System.out.println("3 - Email");
+        System.out.println("4 - Instagram");
+        System.out.println("5 - Site");
+        System.out.println("6 - LinkedIn");
+        System.out.println("7 - Outro");
+
+        int opcao;
+
+        while (true) {
+            System.out.print("Escolha uma opção: ");
+            String opcaoStr = input.nextLine();
+
+            if (Utils.validarNumerico(opcaoStr)) {
+                opcao = Integer.parseInt(opcaoStr);
+
+                if (opcao >= 1 && opcao <= 7) {
+                    break;
+                }
+            }
+
+            System.out.println("Opção inválida! Digite de 1 a 7.");
+        }
+
+        switch (opcao) {
+            case 1: return "Telefone";
+            case 2: return "WhatsApp";
+            case 3: return "Email";
+            case 4: return "Instagram";
+            case 5: return "Site";
+            case 6: return "LinkedIn";
+            case 7: return "Outro";
+        }
+
+        return "";
+    }
+
+    private static String validarValorContato(Scanner input) {
+
+        System.out.print("Digite o valor do contato: ");
+        String valor = input.nextLine();
+
+        while (valor.trim().isEmpty()) {
+            System.out.println("O valor não pode ficar vazio!");
+            System.out.print("Digite o valor do contato: ");
+            valor = input.nextLine();
+        }
+
+        return valor.trim();
     }
 
     private static void alterarTipoContato(String[][] matrizContatos, int posicao, Scanner input) {
